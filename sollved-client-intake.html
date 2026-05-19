@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLLVED — Client Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1f3a2e;
+    --green-mid:  #2d5240;
+    --green-soft: #5d7c6b;
+    --paper:      #f7f3eb;
+    --paper-2:    #efe8d8;
+    --ink:        #1a1816;
+    --ink-soft:   #5a534a;
+    --rule:       #d8cfb8;
+    --brass:      #a87f3a;
+    --brass-soft: #c89f5e;
+    --danger:     #8b3a2f;
+    --shadow:     0 1px 0 rgba(0,0,0,0.04), 0 10px 30px -12px rgba(31,58,46,0.18);
+    --radius:     4px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar {
+    background: var(--green-deep);
+    color: var(--paper);
+    padding: 28px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .brand-mark {
+    width: 42px; height: 42px;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+  .brand-tag {
+    display: block;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    font-size: 10px;
+    color: var(--brass-soft);
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+
+  .sidebar h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass-soft);
+    margin: 0 0 10px 0;
+  }
+  .new-btn {
+    background: var(--brass);
+    color: var(--green-deep);
+    border: none;
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.15s ease;
+  }
+  .new-btn:hover { background: var(--brass-soft); }
+
+  .client-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .client-item {
+    background: none;
+    border: none;
+    color: var(--paper);
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    transition: background 0.15s ease;
+    border-left: 2px solid transparent;
+  }
+  .client-item:hover { background: rgba(255,255,255,0.06); }
+  .client-item.active {
+    background: rgba(255,255,255,0.09);
+    border-left-color: var(--brass);
+  }
+  .client-item .name { font-weight: 500; }
+  .client-item .meta {
+    display: block;
+    font-size: 11px;
+    color: var(--green-soft);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .text-btn {
+    background: none;
+    border: none;
+    color: var(--brass-soft);
+    text-align: left;
+    padding: 6px 0;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .text-btn:hover { color: var(--paper); }
+  .text-btn.danger { color: rgba(255,255,255,0.4); }
+  .text-btn.danger:hover { color: #e8a294; }
+
+  /* ---------- MAIN ---------- */
+  .main {
+    padding: 0;
+    background: var(--paper);
+    min-height: 100vh;
+  }
+
+  .toolbar {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tabs { display: flex; gap: 0; }
+  .tab {
+    background: none;
+    border: none;
+    padding: 8px 18px 10px 18px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab.active {
+    color: var(--green-deep);
+    border-bottom-color: var(--brass);
+  }
+  .save-indicator {
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .save-indicator.saving { color: var(--brass); }
+  .save-indicator.saved { color: var(--green-mid); }
+
+  .content {
+    padding: 38px 44px 80px 44px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  /* ---------- EMPTY STATE ---------- */
+  .empty {
+    text-align: center;
+    padding: 120px 40px;
+    color: var(--ink-soft);
+  }
+  .empty h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 32px;
+    color: var(--green-deep);
+    margin: 0 0 10px 0;
+    letter-spacing: -0.01em;
+  }
+  .empty p { margin: 0 0 24px 0; font-size: 15px; }
+  .empty .new-btn {
+    width: auto;
+    padding: 12px 28px;
+  }
+
+  /* ---------- CAPTURE FORM ---------- */
+  .capture h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 30px;
+    color: var(--green-deep);
+    margin: 0 0 6px 0;
+    letter-spacing: -0.01em;
+  }
+  .capture .subtitle {
+    color: var(--ink-soft);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    margin: 0 0 36px 0;
+  }
+
+  .section {
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section:last-child { border-bottom: none; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .section-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--brass);
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--green-deep);
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+  .section-hint {
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-style: italic;
+    margin: 0 0 14px 30px;
+  }
+
+  .fields {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+    padding-left: 30px;
+  }
+  .fields.cols-2 { grid-template-columns: 1fr 1fr; }
+  .fields.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.15s ease, background 0.15s ease;
+    resize: vertical;
+  }
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--green-mid);
+    background: #fff;
+  }
+  .field textarea {
+    min-height: 80px;
+    line-height: 1.5;
+  }
+  .field textarea.tall { min-height: 120px; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .chip:hover {
+    background: var(--green-deep);
+    color: var(--paper);
+    border-color: var(--green-deep);
+  }
+
+  /* ---------- PROPOSAL ---------- */
+  .proposal-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .action-btn {
+    background: var(--green-deep);
+    color: var(--paper);
+    border: none;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.15s ease;
+  }
+  .action-btn:hover { background: var(--green-mid); }
+  .action-btn.secondary {
+    background: transparent;
+    color: var(--green-deep);
+    border: 1px solid var(--rule);
+  }
+  .action-btn.secondary:hover {
+    background: var(--paper-2);
+  }
+
+  .proposal {
+    background: #fff;
+    padding: 64px 72px;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .proposal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+  }
+  .proposal-head .sollved-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .proposal-head .brand-name { color: var(--green-deep); }
+  .proposal-head .brand-tag { color: var(--brass); }
+  .proposal-meta {
+    text-align: right;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .proposal-meta strong {
+    display: block;
+    font-weight: 500;
+    color: var(--green-deep);
+    margin-bottom: 2px;
+  }
+
+  .proposal h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 34px;
+    color: var(--green-deep);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin: 0 0 8px 0;
+  }
+  .proposal .deck {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin: 0 0 40px 0;
+  }
+  .proposal h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--green-deep);
+    margin: 36px 0 12px 0;
+    letter-spacing: -0.005em;
+  }
+  .proposal h2::before {
+    content: "—";
+    color: var(--brass);
+    margin-right: 10px;
+    font-weight: 400;
+  }
+  .proposal h3 {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-deep);
+    margin: 22px 0 6px 0;
+  }
+  .proposal p { margin: 0 0 14px 0; }
+  .proposal ul { padding-left: 22px; margin: 8px 0 16px 0; }
+  .proposal li { margin-bottom: 6px; }
+
+  .phase {
+    border-left: 2px solid var(--brass);
+    padding: 4px 0 4px 18px;
+    margin-bottom: 22px;
+  }
+  .phase-label {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--brass);
+    letter-spacing: 0.04em;
+  }
+  .phase-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--green-deep);
+    margin: 2px 0 4px 0;
+  }
+  .phase-meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .signoff {
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .signoff strong {
+    display: block;
+    font-style: normal;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 500;
+    color: var(--green-deep);
+    margin-bottom: 2px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .placeholder {
+    color: var(--ink-soft);
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print {
+    .sidebar, .toolbar, .proposal-toolbar { display: none !important; }
+    .app { display: block; }
+    .main { padding: 0; }
+    .content { padding: 0; max-width: none; }
+    .proposal {
+      box-shadow: none;
+      padding: 0;
+      background: white;
+    }
+    body { background: white; }
+  }
+
+  /* ---------- SCROLLBAR ---------- */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+  .sidebar ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+
+  /* ---------- TOAST ---------- */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--green-deep);
+    color: var(--paper);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#c89f5e" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#c89f5e" stroke-width="0.8"/>
+        <text x="50" y="62" text-anchor="middle" font-family="Fraunces, serif" font-size="38" font-weight="500" fill="#c89f5e">S</text>
+      </svg>
+      <div>
+        <div class="brand-name">SOLLVED</div>
+        <div class="brand-tag">Client Intake · Est. 2017</div>
+      </div>
+    </div>
+
+    <button class="new-btn" onclick="newClient()">+ New Client</button>
+
+    <div>
+      <h2>Records</h2>
+      <div class="client-list" id="clientList"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="text-btn" onclick="exportData()">↓ Export all (JSON)</button>
+      <button class="text-btn" onclick="importData()">↑ Import (JSON)</button>
+      <button class="text-btn danger" onclick="deleteCurrent()">× Delete current</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div id="root"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SOLLVED Client Intake
+   Single-file tool. State persists to localStorage.
+   ============================================================ */
+
+const STORAGE_KEY = 'sollved-intake-v1';
+const SYMPTOM_CHIPS = [
+  "Low trust", "Unclear priorities", "Avoidance of conflict", "Decision drift",
+  "Siloed working", "Burnout signals", "Repeated rework", "Meeting fatigue",
+  "Misaligned expectations", "Leader bottleneck", "Role ambiguity", "Stalled change"
+];
+const OUTCOME_CHIPS = [
+  "Clear shared priorities", "Faster decisions", "Honest conversations",
+  "Aligned leadership", "Shared accountability", "Renewed energy"
+];
+
+let state = loadState();
+let currentId = state.records.length ? state.records[0].id : null;
+let currentTab = 'capture';
+let saveTimer = null;
+
+/* ---------- STATE ---------- */
+function emptyRecord() {
+  return {
+    id: 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    // 1. Meeting
+    clientName: '',
+    meetingDate: new Date().toISOString().slice(0,10),
+    attendees: '',
+    sponsor: '',
+    sponsorRole: '',
+    // 2. Snapshot
+    industry: '',
+    teamSize: '',
+    teamLeader: '',
+    reporting: '',
+    // 3. Presenting
+    presentingSituation: '',
+    trigger: '',
+    // 4. Symptoms
+    symptoms: '',
+    duration: '',
+    // 5. History
+    previousAttempts: '',
+    // 6. Stakes
+    stakes: '',
+    urgency: '',
+    // 7. Aspirations
+    desiredState: '',
+    successSignals: '',
+    // 8. Constraints
+    budgetSignal: '',
+    timing: '',
+    politics: '',
+    decisionMakers: '',
+    // 9. Consultant's read
+    realProblem: '',
+    risksIsee: '',
+    fitNotes: '',
+    // 10. Next
+    nextSteps: '',
+    followUpDate: '',
+    // Proposal customisation
+    investmentRange: '',
+    discoveryDuration: '2 weeks',
+    resetDuration: '1.5 days',
+    momentumDuration: '10 weeks'
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { records: [] };
+}
+
+function saveState() {
+  showSaveIndicator('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showSaveIndicator('saved');
+    } catch(e) {
+      console.error(e);
+    }
+  }, 200);
+}
+
+function current() {
+  return state.records.find(r => r.id === currentId);
+}
+
+function showSaveIndicator(status) {
+  const el = document.getElementById('saveIndicator');
+  if (!el) return;
+  el.className = 'save-indicator ' + status;
+  el.textContent = status === 'saving' ? 'Saving…' : 'Saved';
+  if (status === 'saved') {
+    setTimeout(() => { if (el) el.textContent = ''; }, 1500);
+  }
+}
+
+/* ---------- ACTIONS ---------- */
+function newClient() {
+  const r = emptyRecord();
+  state.records.unshift(r);
+  currentId = r.id;
+  currentTab = 'capture';
+  saveState();
+  render();
+}
+
+function selectClient(id) {
+  currentId = id;
+  currentTab = 'capture';
+  render();
+}
+
+function deleteCurrent() {
+  const r = current();
+  if (!r) return;
+  const label = r.clientName || 'this record';
+  if (!confirm(`Delete ${label}? This can't be undone.`)) return;
+  state.records = state.records.filter(x => x.id !== currentId);
+  currentId = state.records.length ? state.records[0].id : null;
+  saveState();
+  render();
+}
+
+function updateField(key, value) {
+  const r = current();
+  if (!r) return;
+  r[key] = value;
+  r.updatedAt = new Date().toISOString();
+  saveState();
+  // light re-render of sidebar (name updates)
+  if (key === 'clientName') renderSidebar();
+}
+
+function setTab(t) {
+  currentTab = t;
+  render();
+}
+
+function appendChip(field, value) {
+  const r = current();
+  if (!r) return;
+  const cur = (r[field] || '').trim();
+  r[field] = cur ? cur + (cur.endsWith('.') ? ' ' : ', ') + value : value;
+  saveState();
+  render();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sollved-intake-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Exported');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.records) throw new Error('Invalid file');
+        if (!confirm(`Import ${data.records.length} record(s)? They'll be merged with existing.`)) return;
+        // merge by id
+        const existing = new Map(state.records.map(r => [r.id, r]));
+        data.records.forEach(r => existing.set(r.id, r));
+        state.records = Array.from(existing.values()).sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
+        currentId = state.records[0]?.id || null;
+        saveState();
+        render();
+        toast('Imported');
+      } catch(err) {
+        alert('Could not import: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function copyProposalText() {
+  const text = buildProposalMarkdown(current());
+  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard'));
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* ---------- RENDER: SIDEBAR ---------- */
+function renderSidebar() {
+  const list = document.getElementById('clientList');
+  if (!state.records.length) {
+    list.innerHTML = '<div style="font-size:12px;color:rgba(255,255,255,0.4);padding:8px 12px;font-style:italic;">No records yet</div>';
+    return;
+  }
+  list.innerHTML = state.records.map(r => {
+    const name = r.clientName || 'Untitled client';
+    const date = r.meetingDate ? new Date(r.meetingDate).toLocaleDateString('en-AU', {day:'numeric', month:'short', year:'numeric'}) : '';
+    return `
+      <button class="client-item ${r.id === currentId ? 'active' : ''}" onclick="selectClient('${r.id}')">
+        <span class="name">${escapeHtml(name)}</span>
+        <span class="meta">${date}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+/* ---------- RENDER: MAIN ---------- */
+function render() {
+  renderSidebar();
+  const root = document.getElementById('root');
+  if (!current()) {
+    root.innerHTML = `
+      <div class="empty">
+        <h1>Begin a new client record</h1>
+        <p>Capture what you heard. Generate a proposal.</p>
+        <button class="new-btn" onclick="newClient()">+ New Client</button>
+      </div>
+    `;
+    return;
+  }
+  root.innerHTML = `
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab ${currentTab==='capture'?'active':''}" onclick="setTab('capture')">Capture</button>
+        <button class="tab ${currentTab==='proposal'?'active':''}" onclick="setTab('proposal')">Proposal</button>
+      </div>
+      <div class="save-indicator" id="saveIndicator"></div>
+    </div>
+    <div class="content">
+      ${currentTab === 'capture' ? renderCapture() : renderProposal()}
+    </div>
+  `;
+}
+
+/* ---------- RENDER: CAPTURE ---------- */
+function renderCapture() {
+  const r = current();
+  return `
+    <div class="capture">
+      <h1>${escapeHtml(r.clientName) || 'New client record'}</h1>
+      <p class="subtitle">Listen first. Capture as it lands. The proposal assembles from these notes.</p>
+
+      ${section(1, 'Meeting basics', null, `
+        <div class="fields cols-2">
+          ${input('Client / Organisation', 'clientName', r.clientName, 'e.g. Westgate Health Co-op')}
+          ${input('Meeting date', 'meetingDate', r.meetingDate, '', 'date')}
+        </div>
+        <div class="fields cols-2">
+          ${input('Sponsor / primary contact', 'sponsor', r.sponsor, 'Who reached out to us')}
+          ${input('Their role', 'sponsorRole', r.sponsorRole, 'e.g. GM People & Culture')}
+        </div>
+        <div class="fields">
+          ${textarea('Attendees', 'attendees', r.attendees, 'Names and roles of who was in the room', 2)}
+        </div>
+      `)}
+
+      ${section(2, 'The team in scope', 'Who exactly are we being asked to help?', `
+        <div class="fields cols-3">
+          ${input('Industry / sector', 'industry', r.industry, '')}
+          ${input('Team size', 'teamSize', r.teamSize, '# of people')}
+          ${input('Team leader', 'teamLeader', r.teamLeader, 'Name / title')}
+        </div>
+        <div class="fields">
+          ${textarea('Reporting structure / context', 'reporting', r.reporting, 'How the team is configured; who they report to; recent changes', 2)}
+        </div>
+      `)}
+
+      ${section(3, 'The presenting situation', 'What they said brought them to us — in their words.', `
+        <div class="fields">
+          ${textarea('What\'s going on?', 'presentingSituation', r.presentingSituation, 'Quote where you can. Don\'t reinterpret yet.', 4, 'tall')}
+          ${textarea('What triggered the call?', 'trigger', r.trigger, 'A specific event, comment, board pressure, exit, etc.', 2)}
+        </div>
+      `)}
+
+      ${section(4, 'Symptoms', 'What\'s not working day to day.', `
+        <div class="fields">
+          ${textarea('Observable symptoms', 'symptoms', r.symptoms, 'Behavioural, operational, relational.', 3)}
+          ${chipsBlock('symptoms', SYMPTOM_CHIPS)}
+          ${input('How long has it been like this?', 'duration', r.duration, 'Weeks / months / "since the restructure"')}
+        </div>
+      `)}
+
+      ${section(5, 'What they\'ve tried', null, `
+        <div class="fields">
+          ${textarea('Previous attempts', 'previousAttempts', r.previousAttempts, 'Workshops, coaches, reorgs, frameworks. What stuck. What didn\'t.', 3)}
+        </div>
+      `)}
+
+      ${section(6, 'Stakes', 'What happens if nothing changes.', `
+        <div class="fields">
+          ${textarea('The cost of staying put', 'stakes', r.stakes, 'Strategic, financial, human.', 3)}
+          ${input('Urgency / timing pressure', 'urgency', r.urgency, 'e.g. before Q1 reset, before board offsite')}
+        </div>
+      `)}
+
+      ${section(7, 'What good looks like', 'Their words on the destination.', `
+        <div class="fields">
+          ${textarea('Desired future state', 'desiredState', r.desiredState, '', 3)}
+          ${textarea('Concrete success signals', 'successSignals', r.successSignals, 'How would we know it worked?', 2)}
+          ${chipsBlock('successSignals', OUTCOME_CHIPS)}
+        </div>
+      `)}
+
+      ${section(8, 'Constraints & politics', null, `
+        <div class="fields cols-2">
+          ${input('Budget signal', 'budgetSignal', r.budgetSignal, 'Range mentioned or implied')}
+          ${input('Timing window', 'timing', r.timing, 'When they want to start / finish')}
+        </div>
+        <div class="fields">
+          ${textarea('Sensitivities / politics', 'politics', r.politics, 'Who can\'t be in the room. What can\'t be named. Recent history to know.', 3)}
+          ${input('Decision-makers', 'decisionMakers', r.decisionMakers, 'Who needs to say yes')}
+        </div>
+      `)}
+
+      ${section(9, 'My read', 'The synthesis only you can make.', `
+        <div class="fields">
+          ${textarea('The real problem (vs the presenting problem)', 'realProblem', r.realProblem, '', 3)}
+          ${textarea('Risks I see', 'risksIsee', r.risksIsee, 'What could derail this', 2)}
+          ${textarea('Fit notes', 'fitNotes', r.fitNotes, 'Why we\'re the right call — or not', 2)}
+        </div>
+      `)}
+
+      ${section(10, 'Next steps', null, `
+        <div class="fields cols-2">
+          ${input('Agreed actions', 'nextSteps', r.nextSteps, 'What you committed to')}
+          ${input('Follow-up date', 'followUpDate', r.followUpDate, '', 'date')}
+        </div>
+      `)}
+
+      ${section(11, 'Proposal shape', 'Tune the program defaults before generating.', `
+        <div class="fields cols-2">
+          ${input('Investment range', 'investmentRange', r.investmentRange, 'e.g. $28–34k + GST')}
+          ${input('Discovery duration', 'discoveryDuration', r.discoveryDuration, '')}
+        </div>
+        <div class="fields cols-2">
+          ${input('Reset duration', 'resetDuration', r.resetDuration, '')}
+          ${input('Momentum duration', 'momentumDuration', r.momentumDuration, '')}
+        </div>
+      `)}
+    </div>
+  `;
+}
+
+function section(num, title, hint, body) {
+  return `
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">0${num}</span>
+        <h3 class="section-title">${title}</h3>
+      </div>
+      ${hint ? `<p class="section-hint">${hint}</p>` : ''}
+      ${body}
+    </div>
+  `;
+}
+
+function input(label, key, value, placeholder, type='text') {
+  return `
+    <div class="field">
+      <label>${label}</label>
+      <input type="${type}" value="${escapeAttr(value || '')}" placeholder="${escapeAttr(placeholder || '')}"
+             oninput="updateField('${key}', this.value)">
+    </div>
+  `;
+}
+
+function textarea(label, key, value, placeholder, rows=2, extraClass='') {
+  return `
+    <div class="field">
+      <label>${label}</label>
+      <textarea rows="${rows}" class="${extraClass}" placeholder="${escapeAttr(placeholder || '')}"
+                oninput="updateField('${key}', this.value)">${escapeHtml(value || '')}</textarea>
+    </div>
+  `;
+}
+
+function chipsBlock(field, chips) {
+  return `
+    <div class="chips">
+      ${chips.map(c => `<button type="button" class="chip" onclick="appendChip('${field}', '${escapeAttr(c)}')">+ ${c}</button>`).join('')}
+    </div>
+  `;
+}
+
+/* ---------- RENDER: PROPOSAL ---------- */
+function renderProposal() {
+  const r = current();
+  const clientName = r.clientName || '[Client]';
+  const sponsor = r.sponsor || '[Sponsor]';
+  const teamLeader = r.teamLeader || (r.sponsor || 'your leadership');
+  const teamSize = r.teamSize || 'your';
+  const meetingDate = r.meetingDate ? formatDate(r.meetingDate) : '';
+  const today = formatDate(new Date().toISOString().slice(0,10));
+
+  const heardPara = buildHeardParagraph(r);
+  const stakesPara = buildStakesParagraph(r);
+  const outcomesPara = buildOutcomesParagraph(r);
+  const realProblemPara = r.realProblem ? `<p>${escapeHtml(r.realProblem)}</p>` : '';
+
+  return `
+    <div class="proposal-toolbar">
+      <button class="action-btn" onclick="copyProposalText()">⧉ Copy as text</button>
+      <button class="action-btn secondary" onclick="window.print()">⎙ Print / Save PDF</button>
+    </div>
+
+    <article class="proposal" id="proposalDoc">
+      <header class="proposal-head">
+        <div class="sollved-mark">
+          <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#1f3a2e" stroke-width="1.5"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#1f3a2e" stroke-width="0.8"/>
+            <text x="50" y="62" text-anchor="middle" font-family="Fraunces, serif" font-size="38" font-weight="500" fill="#1f3a2e">S</text>
+          </svg>
+          <div>
+            <div class="brand-name">SOLLVED</div>
+            <div class="brand-tag">Consulting · Est. 2017</div>
+          </div>
+        </div>
+        <div class="proposal-meta">
+          <strong>${escapeHtml(clientName)}</strong>
+          Proposal · ${today}
+        </div>
+      </header>
+
+      <h1 class="title">Team Reset &amp; Momentum</h1>
+      <p class="deck">A proposal for ${escapeHtml(clientName)}, prepared for ${escapeHtml(sponsor)}${r.sponsorRole ? ', ' + escapeHtml(r.sponsorRole) : ''}.</p>
+
+      <h2>What I heard</h2>
+      ${heardPara}
+      ${realProblemPara}
+
+      <h2>What's at stake</h2>
+      ${stakesPara}
+
+      <h2>What success looks like</h2>
+      ${outcomesPara}
+
+      <h2>How we'd work</h2>
+      <p>A three-phase engagement, sequenced so that diagnosis precedes intervention and momentum is built before we leave the room.</p>
+
+      <div class="phase">
+        <div class="phase-label">Phase one</div>
+        <div class="phase-title">Discovery</div>
+        <div class="phase-meta">${escapeHtml(r.discoveryDuration || '2 weeks')} · 1:1 conversations + light diagnostic</div>
+        <p>Confidential one-on-ones with each member of the ${escapeHtml(teamSize)}-person team and key adjacent stakeholders. A short structured diagnostic to surface where energy is leaking, where alignment has frayed, and what people are reluctant to say in the room. I synthesise into a private readout for ${escapeHtml(sponsor)} and a clear set of themes to take into the Reset.</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label">Phase two</div>
+        <div class="phase-title">The Reset</div>
+        <div class="phase-meta">${escapeHtml(r.resetDuration || '1.5 days')} · Facilitated offsite</div>
+        <p>A facilitated session that names what's true, sets what matters now, and rebuilds the working agreements that hold a team together when pressure is on. We work through the themes from Discovery without surprises in the room, agree on a small number of priorities the team will actually defend, and design the operating cadence that will carry the work after I leave.</p>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label">Phase three</div>
+        <div class="phase-title">Momentum</div>
+        <div class="phase-meta">${escapeHtml(r.momentumDuration || '10 weeks')} · Fortnightly cadence + leader coaching</div>
+        <p>A fortnightly rhythm of short check-ins with the team and 1:1 coaching for ${escapeHtml(teamLeader)} to embed the shifts agreed at the Reset. This is where most resets fall over — the work is to keep the new agreements visible, surface drift early, and adjust before the team slides back into old patterns.</p>
+      </div>
+
+      <h2>What you can expect</h2>
+      <ul>
+        <li>A team that knows what it's for and what it's deferring — and can say so out loud.</li>
+        <li>Faster, clearer decisions made closer to the work.</li>
+        <li>A leader who has a sharper view of the dynamics in the room and the tools to hold the ground gained.</li>
+        <li>A working rhythm the team owns, not one imposed on them.</li>
+      </ul>
+
+      <h2>Investment</h2>
+      <p>${r.investmentRange ? escapeHtml(r.investmentRange) : '<span class="placeholder">[Investment range to be confirmed — typical engagements of this shape land in the $28–38k + GST range, scaled to team size and travel.]</span>'}</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Inclusive of preparation, facilitation, synthesis and follow-through coaching. Excludes venue, catering and travel where applicable.</p>
+
+      <h2>Next steps</h2>
+      <p>${r.nextSteps ? escapeHtml(r.nextSteps) : '<span class="placeholder">[Confirm scope, sign engagement letter, schedule Discovery interviews.]</span>'}</p>
+      ${r.followUpDate ? `<p>Following up: <strong>${formatDate(r.followUpDate)}</strong></p>` : ''}
+
+      <div class="signoff">
+        <strong>Jason Hewett</strong>
+        Principal Consultant · SOLLVED Consulting
+      </div>
+    </article>
+  `;
+}
+
+/* ---------- PROPOSAL HELPERS ---------- */
+function buildHeardParagraph(r) {
+  const parts = [];
+  if (r.presentingSituation) parts.push(`<p>${escapeHtml(r.presentingSituation)}</p>`);
+  const symptomsBit = r.symptoms ? `<strong>Symptoms surfacing:</strong> ${escapeHtml(r.symptoms)}` : '';
+  const durationBit = r.duration ? ` This has been the pattern for ${escapeHtml(r.duration)}.` : '';
+  const triggerBit = r.trigger ? ` The conversation was prompted by ${escapeHtml(r.trigger.toLowerCase().startsWith('a ') || r.trigger.toLowerCase().startsWith('the ') ? r.trigger : r.trigger)}.` : '';
+  const tail = (symptomsBit ? `<p>${symptomsBit}${durationBit}${triggerBit}</p>` : (durationBit || triggerBit ? `<p>${durationBit}${triggerBit}</p>` : ''));
+  if (tail) parts.push(tail);
+  const prev = r.previousAttempts ? `<h3>What's been tried</h3><p>${escapeHtml(r.previousAttempts)}</p>` : '';
+  if (prev) parts.push(prev);
+  if (!parts.length) parts.push('<p class="placeholder">[A synthesis of what surfaced in our conversation will appear here once Capture is filled in.]</p>');
+  return parts.join('');
+}
+
+function buildStakesParagraph(r) {
+  if (!r.stakes && !r.urgency) {
+    return '<p class="placeholder">[The cost of staying put, and the timing pressure shaping this engagement.]</p>';
+  }
+  let html = '';
+  if (r.stakes) html += `<p>${escapeHtml(r.stakes)}</p>`;
+  if (r.urgency) html += `<p><strong>Timing:</strong> ${escapeHtml(r.urgency)}.</p>`;
+  return html;
+}
+
+function buildOutcomesParagraph(r) {
+  if (!r.desiredState && !r.successSignals) {
+    return '<p class="placeholder">[The destination, in your words, and how we\'ll know we got there.]</p>';
+  }
+  let html = '';
+  if (r.desiredState) html += `<p>${escapeHtml(r.desiredState)}</p>`;
+  if (r.successSignals) {
+    html += `<h3>We\'ll know it\'s working when</h3><p>${escapeHtml(r.successSignals)}</p>`;
+  }
+  return html;
+}
+
+function buildProposalMarkdown(r) {
+  if (!r) return '';
+  const clientName = r.clientName || '[Client]';
+  const sponsor = r.sponsor || '[Sponsor]';
+  const today = formatDate(new Date().toISOString().slice(0,10));
+  const teamLeader = r.teamLeader || (r.sponsor || 'your leadership');
+  const teamSize = r.teamSize || 'your';
+
+  let md = '';
+  md += `SOLLVED CONSULTING\n`;
+  md += `Proposal · ${today}\n`;
+  md += `Prepared for: ${clientName} — Attn. ${sponsor}${r.sponsorRole ? ' (' + r.sponsorRole + ')' : ''}\n\n`;
+  md += `# Team Reset & Momentum\n\n`;
+
+  md += `## What I heard\n\n`;
+  if (r.presentingSituation) md += `${r.presentingSituation}\n\n`;
+  if (r.symptoms) md += `Symptoms surfacing: ${r.symptoms}${r.duration ? ' This has been the pattern for ' + r.duration + '.' : ''}\n\n`;
+  if (r.trigger) md += `The conversation was prompted by ${r.trigger}.\n\n`;
+  if (r.previousAttempts) md += `**What's been tried:** ${r.previousAttempts}\n\n`;
+  if (r.realProblem) md += `${r.realProblem}\n\n`;
+
+  md += `## What's at stake\n\n`;
+  if (r.stakes) md += `${r.stakes}\n\n`;
+  if (r.urgency) md += `Timing: ${r.urgency}\n\n`;
+
+  md += `## What success looks like\n\n`;
+  if (r.desiredState) md += `${r.desiredState}\n\n`;
+  if (r.successSignals) md += `We'll know it's working when: ${r.successSignals}\n\n`;
+
+  md += `## How we'd work\n\n`;
+  md += `A three-phase engagement, sequenced so that diagnosis precedes intervention and momentum is built before we leave the room.\n\n`;
+  md += `**Phase 1 — Discovery (${r.discoveryDuration || '2 weeks'})**\n`;
+  md += `Confidential 1:1s with each member of the ${teamSize}-person team and key stakeholders. A light diagnostic to surface where energy is leaking and what people aren't saying in the room. Private readout for ${sponsor}; themes carried into the Reset.\n\n`;
+  md += `**Phase 2 — The Reset (${r.resetDuration || '1.5 days'})**\n`;
+  md += `A facilitated session that names what's true, sets what matters now, and rebuilds working agreements. Themes worked through without surprises; a small number of priorities the team will defend; the operating cadence designed.\n\n`;
+  md += `**Phase 3 — Momentum (${r.momentumDuration || '10 weeks'})**\n`;
+  md += `Fortnightly rhythm with the team and 1:1 coaching for ${teamLeader}. Where most resets fall over — the work is to keep the new agreements visible and adjust before drift sets in.\n\n`;
+
+  md += `## What you can expect\n\n`;
+  md += `- A team that knows what it's for and what it's deferring, and can say so out loud.\n`;
+  md += `- Faster, clearer decisions made closer to the work.\n`;
+  md += `- A leader with a sharper view of the dynamics and the tools to hold the ground gained.\n`;
+  md += `- A working rhythm the team owns, not one imposed on them.\n\n`;
+
+  md += `## Investment\n\n`;
+  md += `${r.investmentRange || '[Investment range to be confirmed]'}\n`;
+  md += `Inclusive of preparation, facilitation, synthesis and follow-through coaching. Excludes venue, catering and travel where applicable.\n\n`;
+
+  md += `## Next steps\n\n`;
+  if (r.nextSteps) md += `${r.nextSteps}\n\n`;
+  if (r.followUpDate) md += `Following up: ${formatDate(r.followUpDate)}\n\n`;
+
+  md += `---\n`;
+  md += `Jason Hewett\nPrincipal Consultant · SOLLVED Consulting\n`;
+  return md;
+}
+
+/* ---------- UTILS ---------- */
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/"/g,'&quot;');
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString('en-AU', {day:'numeric', month:'long', year:'numeric'});
+  } catch(e) { return iso; }
+}
+
+/* ---------- INIT ---------- */
+render();
+</script>
+
+</body>
+</html>
